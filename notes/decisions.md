@@ -22,3 +22,5 @@
 | 커밋에 셋업 파일이 끼나 | `.gitignore`가 `.venv*/` · `harness/results/` · `bakerydemodb` 제외 | `git status`로 확인 |
 | 테스트 수가 몰래 줄어듦 | `check.py ids`가 mapping.json ↔ 테스트 소스 불일치를 실패로 알린다 | 134→136개 변동도 mapping 갱신 없이는 실패 |
 | 케이스를 `Then()`처럼 아무것도 확인하지 않게 만듦 | **못 막는다**(구멍) — 일부러 깨 보기(`mutate.py`)가 25개 변형으로 잡는지 본다 | 리뷰 항목으로 둔다 |
+2026-12-10 | requirements의 `elasticsearch==5.5.3` · `aws-requests-auth` · `botocore` 핀을 뺐다 | Wagtail 8에는 elasticsearch5 검색 백엔드가 없고(gap A6, **추측**: 삭제 시점은 문서로 확인 안 함) 그 설정만 이 패키지들을 쓴다. production.py의 ES 블록 처리는 단계 2 | 단계 1
+2026-12-10 | 목표 Django는 `>=6.0,<6.2`(설치 해결: 6.1.4), Wagtail `>=8.1,<8.2`(8.1.1) | 지시의 「Django 6」를 6.x 안으로, Wagtail 8.1 한 줄로 고정 | `pip install --dry-run` 결과
