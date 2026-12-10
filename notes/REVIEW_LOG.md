@@ -85,3 +85,54 @@
 | `manage.py check` 오류 0 | 예 | `System check identified no issues (0 silenced).` (dev · production) |
 | 앱 코드에 `wagtail.core`/`edit_handlers`/`ImageChooserPanel`/`StreamFieldPanel` 0건(마이그레이션 제외) | 예 | `grep -rnE … bakerydemo --include='*.py'` 결과 없음 |
 다음 단계 진입 가능: **예**
+
+## 단계 3 — 마이그레이션과 데이터 (2026-12-10)
+
+### 작업 전 분석
+- 변경 예정: `bakerydemo/*/migrations/*.py`(옛 import 8개) · 새 마이그레이션(Wagtail 8이 요구하는 것) · fixture · 복사본 DB(`../bakerydemodb.work`).
+- `check.py select --explain`: 마이그레이션 · fixture는 「확정 불가 → 전체 회귀」 패턴 → 단계 끝에 전체 회귀.
+
+### 작업 내용
+| 작업 | 바꾼 파일 | 변경 사유 |
+|---|---|---|
+| 마이그레이션 8개의 `wagtail.core.blocks/fields` → `wagtail.blocks/fields` | `bakerydemo/{base,blog,breads,locations}/migrations/000x_*.py` | P3 — gap A7 (내용 불변, import만) |
+| 새 마이그레이션 2개 생성 | `base/migrations/0007_alter_formfield_choices_and_more.py`(폼 필드 4건) · `blog/migrations/0004_alter_blogpagetag_tag.py`(**원본에서도 있던 미반영 변경**) | Wagtail 8 · taggit 새 판이 요구 |
+| fixture 변환(라벨 6 · 권한 6 · locale 31) | `base/fixtures/bakerydemo.json` | 새 스키마에서 적재 가능하게(decisions.md) |
+| **복사본 DB로 올리기 시험** | `../bakerydemodb.work`(저장소 밖) | P3 — 실제 DB는 건드리지 않았다 |
+
+### 테스트 실행 현황
+| 시점 | 실행 | 통과 | 실패 | 미실행 | 명령 |
+|---|---|---|---|---|---|
+| 첫 전체 회귀(fixture 변환 전) | 136 | 0 | 0 | 136 | 테스트 DB는 생성됨(마이그레이션 적용 성공), fixture 적재 오류 3종(라벨 · 권한 · locale) |
+| 단계 끝(전체 회귀) | 136 | **132** | **4** | 0 | `.venv312/bin/python harness/check.py --python .venv312/bin/python all` |
+실패 4건: T-API-002-FUNC-003 · T-SEARCH-001-FUNC-004 · T-SEARCH-001-REG-001 · T-SEARCH-001-REG-003 — 모두 **검색 결과**(단계 4에서 원인을 추적한다). 이 단계의 직접 대상 `T-DATA-001/002/003-FUNC-001`은 통과.
+
+### 복사본 DB 올리기 검증(전후 비교 — 같은 스냅샷 스크립트로 양쪽 추출)
+| 항목 | 전 | 후 | 결과 |
+|---|---|---|---|
+| 페이지(id · 제목 · slug · 경로 · live · url_path · 종류) | 31 | 31 | 같음 |
+| 이미지 | 37 | 37 | 같음 |
+| StreamField 본문 해시(7개 테이블 27행, 블록 id 제외) | — | — | **같음** |
+| 태그 13 · 블로그 태그 · 영업시간 42 · 빵 11 · 문의 1 · 유저 1 · 사이트 1 | — | — | 같음 |
+| 검색어 기록(Query 3 · 조회수 3) | 3 · 3 | 0 · 0 → **다시 넣어** 3 · 3 | **마이그레이션이 지운다** — 되살림(decisions.md) |
+| 권한 충돌 | — | `RuntimeError: 4 permission rename conflict(s)` | 옛 행 4개 삭제 후 `migrate` 성공(decisions.md) |
+`update_index`: 72개 색인. 복사본 `manage.py check` 오류 0.
+
+### Git diff
+마이그레이션 8개 수정 + 신규 2개 + fixture 1개 + 기록. **tests/ · tests/expected/ 변경 없음**(`check.py expected` 통과).
+
+### 기능 보존(전체 회귀 기준)
+132/136 통과. 보존 확인: NAV · HOME · BLOG · BREAD · LOC · CONTACT · GALLERY · PAGE · SITE · DATA 전부, API는 5/6 기능(F-API-002만 1건 실패), SEARCH는 일부 실패(단계 4).
+
+### 잔여 위험 · 결정
+- 검색 결과 4건 실패(원인 미확인).
+- **실제 DB를 올릴 때** 반드시 두 가지 수동 단계가 필요하다: 권한 충돌 정리 · 검색어 되살리기(단계 5에서 같은 순서로 한다).
+- 내 실수: 조사 중 문의 1건을 지웠다가 되살렸다(decisions.md).
+- 로컬 이미지 렌디션 · 관리 화면은 확인하지 않았다.
+
+### 완료 조건
+| 조건 | 충족 | 근거 |
+|---|---|---|
+| T-DATA-001/002/003 통과 | 예 | 전체 회귀에서 통과 |
+| 복사본 DB: 페이지 31 · 이미지 37 · 종류별 수 불변 · 본문 해시 차이 0 | 예 | 위 전후 비교 |
+다음 단계 진입 가능: **예**(단계 4에서 4개 실패를 푼다)
