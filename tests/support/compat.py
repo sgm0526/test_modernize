@@ -10,7 +10,7 @@ try:  # Wagtail 3.0+
 except ImportError:
     from wagtail.contrib.forms.models import FormSubmission  # noqa: F401
 
-try:
+try:  # Wagtail 6+ : Query 는 search_promotions 앱으로 옮겨졌다
+    from wagtail.contrib.search_promotions.models import Query, QueryDailyHits  # noqa: F401
+except ImportError:  # Wagtail 2.x
     from wagtail.search.models import Query, QueryDailyHits  # noqa: F401
-except ImportError:  # pragma: no cover
-    Query = QueryDailyHits = None

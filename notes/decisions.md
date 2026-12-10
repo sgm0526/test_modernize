@@ -24,3 +24,5 @@
 | 케이스를 `Then()`처럼 아무것도 확인하지 않게 만듦 | **못 막는다**(구멍) — 일부러 깨 보기(`mutate.py`)가 25개 변형으로 잡는지 본다 | 리뷰 항목으로 둔다 |
 2026-12-10 | requirements의 `elasticsearch==5.5.3` · `aws-requests-auth` · `botocore` 핀을 뺐다 | Wagtail 8에는 elasticsearch5 검색 백엔드가 없고(gap A6, **추측**: 삭제 시점은 문서로 확인 안 함) 그 설정만 이 패키지들을 쓴다. production.py의 ES 블록 처리는 단계 2 | 단계 1
 2026-12-10 | 목표 Django는 `>=6.0,<6.2`(설치 해결: 6.1.4), Wagtail `>=8.1,<8.2`(8.1.1) | 지시의 「Django 6」를 6.x 안으로, Wagtail 8.1 한 줄로 고정 | `pip install --dry-run` 결과
+2026-12-10 | `wagtailfontawesome` 패키지를 뺐다 — 번들 CSS·글꼴(원본 판의 정적 파일)을 `bakerydemo/static/wagtailfontawesome/`로 옮겨 쓴다 | 패키지가 Wagtail 8과 맞지 않는다(`wagtail.core.hooks` import 실패 · Python 3.12에 없는 `pkg_resources`). 하던 일은 정적 CSS를 내려주는 것뿐이고 같은 파일을 쓰므로 화면은 같다. 관리 화면 아이콘 CSS는 `insert_global_admin_css` 훅으로 직접 넣었다 | 단계 2 · gap A5(추측이던 것을 확인)
+2026-12-10 | 관리 화면용 `modeladmin`은 분리 패키지 `wagtail-modeladmin>=2.5`(Wagtail ≥7 지원)로 옮겼다 | 관리 화면은 범위 밖이지만 앱이 import 되어야 하고 메뉴 등록 코드를 유지하는 것이 가장 작은 변경이다 | 단계 2 · gap A11

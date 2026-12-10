@@ -42,3 +42,46 @@
 다음 단계 진입 가능: **예**
 
 > **정정(단계 1 리뷰 후)**: 위 단계 1의 `check.py select --explain`은 `requirements/*`를 「영향 없음」으로 잘못 판정했다 — `mapping.json`의 무시 패턴 `*.txt`가 전체 회귀 패턴보다 먼저 걸렸기 때문이다(하네스 버그). `*.txt`를 무시 목록에서 빼 고쳤고, 이제 `requirements/*` 변경은 「확정 불가 → 전체 회귀」로 나온다. 단계 1의 결론(앱 코드 무변경 · pip check 통과)은 그대로다.
+
+## 단계 2 — 옛 import · 설정 교정 (2026-12-10)
+
+### 작업 전 분석
+- 변경 예정: 앱 코드 11개 파일의 import · 패널 · 설정 · `urls.py` · `head.html` · `production.py`. 마이그레이션 파일은 단계 3.
+- `check.py select --base step-2-start --explain`: 설정 · urls · 관리 명령 · 공통 부품(`tests/support`) 변경이 「확정 불가 → **전체 회귀**」 → 선별 실행으로 줄일 수 없다(영향 파일 42 · 영향 기능 41/41). 직접 확인은 `manage.py check`와 P2 grep으로 한다.
+
+### 작업 내용
+| 작업 | 바꾼 파일 | 변경 사유 |
+|---|---|---|
+| `wagtail.core.*` → `wagtail.*` (models · fields · blocks · urls) | urls.py · base/{models,blocks}.py · blog/ breads/ locations/models.py · search/views.py · navigation_tags.py · load_initial_data.py | P2 — gap A8 |
+| `edit_handlers` → `wagtail.admin.panels`, `ImageChooserPanel`/`StreamFieldPanel`/`SnippetChooserPanel` → `FieldPanel` | 위 모델 4개 | P2 — gap A9 |
+| `wagtail.core` → `wagtail`, `modeladmin` → `wagtail_modeladmin`, `USE_L10N` 제거, `wagtailfontawesome` 제거 | settings/base.py · base/wagtail_hooks.py | P4 — gap A11·A12·A5 |
+| `Query` import 경로 변경(`wagtail.contrib.search_promotions.models`) | search/views.py · **tests/support/compat.py**(호환 shim) | 새 판에서 옮겨짐 — **검색 기록(F-SEARCH-005)에 영향** |
+| `wagtailfontawesome` 번들 CSS·글꼴을 프로젝트 정적 파일로 옮김, 관리 화면 아이콘 CSS는 훅으로 | static/wagtailfontawesome/ · head.html · wagtail_hooks.py | 패키지가 Wagtail 8과 맞지 않음(decisions.md) |
+| production: ES 블록 제거, `STORAGES`로 통합, `WAGTAILADMIN_BASE_URL` 이름 변경 | settings/production.py · dev.py | P4 — gap A6 · Django 5.1 · Wagtail 5 |
+| `wagtail-modeladmin` 추가 | requirements/base.txt | gap A11 |
+
+### 테스트 실행 현황
+| 시점 | 실행 | 통과 | 실패 | 미실행 | 명령 |
+|---|---|---|---|---|---|
+| 단계 끝 | 점검 3종 | 3 | 0 | 0 | `check.py ids` · `standards` · `expected` |
+| 단계 끝 | `manage.py check` | 오류 0 | — | — | `.venv312/bin/python manage.py check` (dev · production 설정 모두) |
+| 앱 테스트 | **미실행**(136개) | — | — | 136 | 마이그레이션(단계 3) 전에는 테스트 DB를 만들 수 없다 — 아직 돌리지 않았다 |
+
+### Git diff
+`git diff --stat step-2-start`: 19개 파일, +76/−105. 앱 코드 · 설정 · 템플릿 1개 · requirements 1개 · static 신규 · 기록. **tests/ 변경은 `tests/support/compat.py` 한 파일**(호환 shim — 테스트 본문 · tests/expected/ 변경 없음, `check.py expected` 통과).
+
+### 기능 보존
+이 단계에서는 앱을 아직 돌리지 못해 **기능 보존을 테스트로 확인하지 못했다**(미실행 136). 단계 3 끝의 전체 회귀가 첫 확인이다.
+
+### 잔여 위험 · 결정
+- `StreamField` 8곳은 선언을 그대로 두었다(새 판은 JSON 저장이 기본) — **DB 열 변환은 단계 3 마이그레이션의 일**.
+- Django 6.1이 `EMAIL_BACKEND` 설정을 deprecated로 경고한다(`RemovedInDjango2028Warning`) — 지금은 남겨 둔다(추측: 2028까지 동작).
+- 관리 화면(범위 밖)은 `manage.py check`만 통과했고 직접 열어 보지 않았다(추측).
+- decisions.md 항목 2개(wagtailfontawesome · modeladmin).
+
+### 완료 조건
+| 조건 | 충족 | 근거 |
+|---|---|---|
+| `manage.py check` 오류 0 | 예 | `System check identified no issues (0 silenced).` (dev · production) |
+| 앱 코드에 `wagtail.core`/`edit_handlers`/`ImageChooserPanel`/`StreamFieldPanel` 0건(마이그레이션 제외) | 예 | `grep -rnE … bakerydemo --include='*.py'` 결과 없음 |
+다음 단계 진입 가능: **예**
