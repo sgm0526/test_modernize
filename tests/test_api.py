@@ -1,0 +1,66 @@
+"""API — /api/v2/pages · images · documents. 절대 주소는 Site 레코드(127.0.0.1:8000)로 만들어진다."""
+from tests.support.cases import Case, Given, Get, Post, Run, Then, run_cases  # noqa: F401
+from tests.support.fixtures import ExampleSiteTestCase
+from tests.support.factories import contact_form_data  # noqa: F401
+
+CASES = [
+    Case("T-API-001-FUNC-001", ("F-API-001",),
+         given=Given(), when=Get("/api/v2/pages/"),
+         then=Then(status=200, json={"meta.total_count": 30, "items.0.id": 60, "items.0.title": "Welcome to the Wagtail Bakery!",
+                                      "items.0.meta.type": "base.HomePage", "items.1.id": 3, "items.2.id": 34,
+                                      "items.3.id": 35, "items.4.id": 36,
+                                      "items.0.meta.detail_url": "http://127.0.0.1:8000/api/v2/pages/60/"},
+                   json_keys=("items.0", ["id", "meta", "title"]))),
+    Case("T-API-001-FUNC-002", ("F-API-001",),
+         given=Given(), when=Get("/api/v2/pages/"),
+         then=Then(status=200, json_keys=("items.0.meta", ["type", "detail_url", "html_url", "slug", "first_published_at", "locale"]))),
+    Case("T-API-001-REG-001", ("F-API-001", "F-DATA-001"),
+         given=Given(), when=Get("/api/v2/pages/"), then=Then(snapshot=True)),
+    Case("T-API-002-FUNC-001", ("F-API-002",),
+         given=Given(), when=Get("/api/v2/pages/", {"type": "breads.BreadPage"}),
+         then=Then(status=200, json={"meta.total_count": 11})),
+    Case("T-API-002-FUNC-002", ("F-API-002",),
+         given=Given(), when=Get("/api/v2/pages/", {"type": "base.HomePage"}),
+         then=Then(status=200, json={"meta.total_count": 1})),
+    Case("T-API-002-FUNC-003", ("F-API-002",),
+         given=Given(), when=Get("/api/v2/pages/", {"search": "bread"}),
+         then=Then(status=200, json={"meta.total_count": 6})),
+    Case("T-API-002-FUNC-004", ("F-API-002",),
+         given=Given(), when=Get("/api/v2/pages/", {"order": "title", "limit": "3"}),
+         then=Then(status=200, json={"meta.total_count": 30, "items.0.id": 76, "items.0.meta.type": "base.StandardPage"})),
+    Case("T-API-002-FUNC-005", ("F-API-002", "F-API-006"),
+         given=Given(), when=Get("/api/v2/pages/", {"limit": "20"}), then=Then(status=200)),
+    Case("T-API-002-REG-001", ("F-API-002",),
+         given=Given(), when=Get("/api/v2/pages/", {"type": "breads.BreadPage"}), then=Then(snapshot=True)),
+    Case("T-API-003-FUNC-001", ("F-API-003",),
+         given=Given(), when=Get("/api/v2/pages/34/"),
+         then=Then(status=200, json={"id": 34, "title": "Anadama", "meta.slug": "anadama-bread",
+                                      "meta.html_url": "http://127.0.0.1:8000/breads/anadama-bread/"})),
+    Case("T-API-003-REG-001", ("F-API-003",),
+         given=Given(), when=Get("/api/v2/pages/34/"), then=Then(snapshot=True)),
+    Case("T-API-004-FUNC-001", ("F-API-004",),
+         given=Given(), when=Get("/api/v2/images/", {"limit": "1"}),
+         then=Then(status=200, json={"meta.total_count": 37, "items.0.id": 8, "items.0.title": "Roberta Johnson",
+                                      "items.0.meta.type": "wagtailimages.Image"})),
+    Case("T-API-004-REG-001", ("F-API-004",),
+         given=Given(), when=Get("/api/v2/images/", {"limit": "1"}), then=Then(snapshot=True)),
+    Case("T-API-005-FUNC-001", ("F-API-005",),
+         given=Given(), when=Get("/api/v2/documents/"), then=Then(status=200, json={"meta.total_count": 0, "items": []})),
+    Case("T-API-006-FUNC-001", ("F-API-006",),
+         given=Given(), when=Get("/api/v2/pages/", {"limit": "1000"}),
+         then=Then(status=400, json={"message": "limit cannot be higher than 20"})),
+    Case("T-API-006-FUNC-002", ("F-API-006",),
+         given=Given(), when=Get("/api/v2/pages/", {"limit": "21"}),
+         then=Then(status=400, json={"message": "limit cannot be higher than 20"})),
+    Case("T-API-006-FUNC-003", ("F-API-006",),
+         given=Given(), when=Get("/api/v2/pages/", {"type": "blog.BlogPage", "fields": "tags"}),
+         then=Then(status=400, json={"message": "unknown fields: tags"})),
+    Case("T-API-006-FUNC-004", ("F-API-006",),
+         given=Given(), when=Get("/api/v2/pages/9999/"),
+         then=Then(status=404, json={"message": "No Page matches the given query."})),
+]
+
+
+class ApiTests(ExampleSiteTestCase):
+    def test_cases(self):
+        run_cases(self, CASES)

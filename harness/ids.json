@@ -1,0 +1,24 @@
+{
+  "note": "승인된 공통 용어 사전. DOMAIN/TYPE을 더하려면 이 파일과 FEATURE_CHECKLIST.md의 규약 절을 함께 고친다.",
+  "domains": {
+    "NAV": "메뉴·공통 틀",
+    "HOME": "홈",
+    "BLOG": "블로그",
+    "BREAD": "빵",
+    "LOC": "매장",
+    "SEARCH": "검색",
+    "CONTACT": "문의",
+    "GALLERY": "갤러리",
+    "PAGE": "일반 페이지·오류",
+    "API": "외부 연동 API",
+    "SITE": "사이트 공통",
+    "DATA": "데이터 정합성"
+  },
+  "types": {
+    "FUNC": "기능 동작(손으로 적은 기대값)",
+    "INT": "화면·기능 간 연계",
+    "REG": "원본 동작을 그대로 고정하는 특성 테스트(기록한 기대값)",
+    "PERF": "성능"
+  },
+  "retired": []
+}

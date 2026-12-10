@@ -1,0 +1,1405 @@
+{
+  "version": 1,
+  "note": "정본. 기능→코드 연결(features[].code)은 손으로 관리하고, tests 쪽은 `check.py mapping --write`가 tests/ 소스에서 다시 만든다.",
+  "full_run_patterns": [
+    "bakerydemo/settings/*",
+    "bakerydemo/urls.py",
+    "bakerydemo/wsgi.py",
+    "bakerydemo/*/migrations/*",
+    "manage.py",
+    "requirements/*",
+    "requirements.txt",
+    "runtime.txt",
+    "bakerydemo/base/fixtures/*",
+    "bakerydemo/base/management/*",
+    "harness/mapping.json",
+    "harness/ids.json"
+  ],
+  "ignore_patterns": [
+    "notes/*",
+    "*.md",
+    ".claude/*",
+    "harness/check.py",
+    "harness/mutate.py",
+    "harness/mutations.json",
+    "harness/results/*",
+    "CLAUDE.md",
+    ".gitignore",
+    ".gitattributes",
+    "Dockerfile",
+    "docker-compose.yml",
+    "Procfile",
+    "Vagrantfile",
+    ".travis.yml",
+    "app.json",
+    "*.txt",
+    "bakerydemo/static/css/*",
+    "bakerydemo/static/img/*",
+    "tests/expected/MANIFEST.json"
+  ],
+  "features": {
+    "F-NAV-001": {
+      "name": "상단 메뉴로 모든 화면에 간다",
+      "code": [
+        "bakerydemo/base/templatetags/navigation_tags.py",
+        "bakerydemo/templates/base.html",
+        "bakerydemo/templates/includes/header.html",
+        "bakerydemo/templates/tags/top_menu*.html"
+      ],
+      "tests": [
+        "T-NAV-001-FUNC-001",
+        "T-NAV-001-FUNC-002",
+        "T-NAV-001-REG-001"
+      ]
+    },
+    "F-NAV-002": {
+      "name": "좁은 화면에서 ☰ 단추로 메뉴를 연다",
+      "code": [
+        "bakerydemo/templates/includes/header.html",
+        "bakerydemo/templates/base.html",
+        "bakerydemo/static/js/*.js"
+      ],
+      "tests": [
+        "T-NAV-002-FUNC-001",
+        "T-NAV-002-FUNC-002"
+      ],
+      "manual": true,
+      "manual_reason": "☰ 펼침/접힘은 브라우저의 jQuery·bootstrap.js가 낸다 — 서버 테스트는 마크업 계약만 본다. 실제 동작은 브라우저 수동 확인(ROADMAP 단계 4 확인 항목)."
+    },
+    "F-NAV-003": {
+      "name": "빵 부스러기 경로를 본다",
+      "code": [
+        "bakerydemo/base/templatetags/navigation_tags.py",
+        "bakerydemo/templates/tags/breadcrumbs.html"
+      ],
+      "tests": [
+        "T-NAV-003-FUNC-001",
+        "T-NAV-003-FUNC-002",
+        "T-NAV-003-REG-001"
+      ]
+    },
+    "F-NAV-004": {
+      "name": "헤더 검색 상자로 검색한다",
+      "code": [
+        "bakerydemo/templates/includes/header.html",
+        "bakerydemo/search/views.py"
+      ],
+      "tests": [
+        "T-NAV-004-FUNC-001"
+      ]
+    },
+    "F-HOME-001": {
+      "name": "홈 첫 화면(제목·소개·CTA)",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/templates/base/home_page.html"
+      ],
+      "tests": [
+        "T-HOME-001-FUNC-001",
+        "T-HOME-001-REG-001",
+        "T-NAV-001-REG-001"
+      ]
+    },
+    "F-HOME-002": {
+      "name": "홈의 추천 구역 셋(빵 4 · 블로그 3 · 매장 6 이내)",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/templates/base/home_page.html",
+        "bakerydemo/blog/models.py",
+        "bakerydemo/breads/models.py",
+        "bakerydemo/locations/models.py"
+      ],
+      "tests": [
+        "T-HOME-001-REG-001",
+        "T-HOME-002-FUNC-001",
+        "T-HOME-002-FUNC-002"
+      ]
+    },
+    "F-BLOG-001": {
+      "name": "블로그 글 목록(최신순)",
+      "code": [
+        "bakerydemo/blog/models.py",
+        "bakerydemo/templates/blog/*.html",
+        "bakerydemo/base/blocks.py"
+      ],
+      "tests": [
+        "T-BLOG-001-FUNC-001",
+        "T-BLOG-001-FUNC-002",
+        "T-BLOG-001-REG-001",
+        "T-BLOG-003-INT-001"
+      ]
+    },
+    "F-BLOG-002": {
+      "name": "태그를 누르면 그 태그의 글만 남는다",
+      "code": [
+        "bakerydemo/blog/models.py",
+        "bakerydemo/templates/blog/*.html",
+        "bakerydemo/base/blocks.py"
+      ],
+      "tests": [
+        "T-BLOG-002-FUNC-001",
+        "T-BLOG-002-FUNC-002",
+        "T-BLOG-002-FUNC-003",
+        "T-BLOG-002-REG-001"
+      ]
+    },
+    "F-BLOG-003": {
+      "name": "없는 태그는 목록으로 돌려보내고 알린다",
+      "code": [
+        "bakerydemo/blog/models.py",
+        "bakerydemo/templates/blog/*.html",
+        "bakerydemo/base/blocks.py"
+      ],
+      "tests": [
+        "T-BLOG-003-FUNC-001",
+        "T-BLOG-003-FUNC-002",
+        "T-BLOG-003-INT-001"
+      ]
+    },
+    "F-BLOG-004": {
+      "name": "글 상세(제목·저자·태그·날짜·본문)",
+      "code": [
+        "bakerydemo/blog/models.py",
+        "bakerydemo/templates/blog/*.html",
+        "bakerydemo/base/blocks.py"
+      ],
+      "tests": [
+        "T-BLOG-004-FUNC-001",
+        "T-BLOG-004-FUNC-002",
+        "T-BLOG-004-REG-001"
+      ]
+    },
+    "F-BREAD-001": {
+      "name": "빵 목록(최신 게시순)",
+      "code": [
+        "bakerydemo/breads/models.py",
+        "bakerydemo/templates/breads/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-BREAD-001-FUNC-001",
+        "T-BREAD-001-REG-001"
+      ]
+    },
+    "F-BREAD-002": {
+      "name": "빵 목록 쪽 나누기(12개씩)",
+      "code": [
+        "bakerydemo/breads/models.py",
+        "bakerydemo/templates/breads/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-BREAD-002-FUNC-001",
+        "T-BREAD-002-FUNC-002",
+        "T-BREAD-002-FUNC-003",
+        "T-BREAD-002-FUNC-004",
+        "T-BREAD-002-FUNC-005",
+        "T-BREAD-002-FUNC-006",
+        "T-BREAD-002-FUNC-007"
+      ]
+    },
+    "F-BREAD-003": {
+      "name": "빵 상세 — 원산지·종류",
+      "code": [
+        "bakerydemo/breads/models.py",
+        "bakerydemo/templates/breads/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-BREAD-003-FUNC-001",
+        "T-BREAD-003-FUNC-002",
+        "T-BREAD-003-FUNC-003",
+        "T-BREAD-003-FUNC-004",
+        "T-BREAD-003-FUNC-005",
+        "T-BREAD-003-FUNC-006",
+        "T-BREAD-003-FUNC-007",
+        "T-BREAD-003-FUNC-008",
+        "T-BREAD-003-FUNC-009",
+        "T-BREAD-003-FUNC-010",
+        "T-BREAD-003-FUNC-011",
+        "T-BREAD-003-REG-001",
+        "T-NAV-003-REG-001"
+      ]
+    },
+    "F-LOC-001": {
+      "name": "매장 목록(이름순)",
+      "code": [
+        "bakerydemo/locations/models.py",
+        "bakerydemo/templates/locations/*.html"
+      ],
+      "tests": [
+        "T-LOC-001-FUNC-001",
+        "T-LOC-001-REG-001"
+      ]
+    },
+    "F-LOC-002": {
+      "name": "매장 상세 — 주소·영업시간 표",
+      "code": [
+        "bakerydemo/locations/models.py",
+        "bakerydemo/templates/locations/*.html"
+      ],
+      "tests": [
+        "T-LOC-002-FUNC-001",
+        "T-LOC-002-FUNC-002",
+        "T-LOC-002-REG-001",
+        "T-LOC-002-REG-002"
+      ]
+    },
+    "F-LOC-003": {
+      "name": "영업 상태 문구(열림/닫힘)",
+      "code": [
+        "bakerydemo/locations/models.py",
+        "bakerydemo/templates/locations/*.html"
+      ],
+      "tests": [
+        "T-LOC-003-FUNC-001",
+        "T-LOC-003-FUNC-002",
+        "T-LOC-003-FUNC-003",
+        "T-LOC-003-FUNC-004",
+        "T-LOC-003-FUNC-005",
+        "T-LOC-003-FUNC-006",
+        "T-LOC-003-FUNC-007",
+        "T-LOC-003-FUNC-008",
+        "T-LOC-003-FUNC-009",
+        "T-LOC-003-REG-001",
+        "T-LOC-003-REG-002"
+      ]
+    },
+    "F-LOC-004": {
+      "name": "매장 상세의 지도 좌표",
+      "code": [
+        "bakerydemo/locations/models.py",
+        "bakerydemo/templates/locations/*.html"
+      ],
+      "tests": [
+        "T-LOC-004-FUNC-001",
+        "T-LOC-004-FUNC-002"
+      ]
+    },
+    "F-SEARCH-001": {
+      "name": "검색하면 맞는 글·빵·매장이 나온다",
+      "code": [
+        "bakerydemo/search/views.py",
+        "bakerydemo/templates/search/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-NAV-004-FUNC-001",
+        "T-SEARCH-001-FUNC-001",
+        "T-SEARCH-001-FUNC-002",
+        "T-SEARCH-001-FUNC-003",
+        "T-SEARCH-001-FUNC-004",
+        "T-SEARCH-001-REG-001",
+        "T-SEARCH-001-REG-002",
+        "T-SEARCH-001-REG-003",
+        "T-SEARCH-001-REG-004",
+        "T-SEARCH-001-REG-005"
+      ]
+    },
+    "F-SEARCH-002": {
+      "name": "검색어가 없으면 안내 문구",
+      "code": [
+        "bakerydemo/search/views.py",
+        "bakerydemo/templates/search/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-SEARCH-002-FUNC-001",
+        "T-SEARCH-002-FUNC-002",
+        "T-SEARCH-002-FUNC-003",
+        "T-SEARCH-002-REG-001"
+      ]
+    },
+    "F-SEARCH-003": {
+      "name": "결과가 없으면 「No results found」",
+      "code": [
+        "bakerydemo/search/views.py",
+        "bakerydemo/templates/search/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-SEARCH-002-FUNC-003",
+        "T-SEARCH-003-FUNC-001"
+      ]
+    },
+    "F-SEARCH-004": {
+      "name": "검색 결과 쪽 나누기(10개씩, 잘못된 쪽 보정)",
+      "code": [
+        "bakerydemo/search/views.py",
+        "bakerydemo/templates/search/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-SEARCH-004-FUNC-001",
+        "T-SEARCH-004-FUNC-002",
+        "T-SEARCH-004-FUNC-003",
+        "T-SEARCH-004-FUNC-004",
+        "T-SEARCH-004-FUNC-005"
+      ]
+    },
+    "F-SEARCH-005": {
+      "name": "검색어와 조회 횟수가 기록된다",
+      "code": [
+        "bakerydemo/search/views.py",
+        "bakerydemo/templates/search/*.html",
+        "bakerydemo/templates/includes/pagination.html"
+      ],
+      "tests": [
+        "T-SEARCH-005-FUNC-001",
+        "T-SEARCH-005-FUNC-002",
+        "T-SEARCH-005-FUNC-003"
+      ]
+    },
+    "F-CONTACT-001": {
+      "name": "문의 폼을 본다(필드 5)",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/templates/base/form_page*.html"
+      ],
+      "tests": [
+        "T-CONTACT-001-FUNC-001",
+        "T-CONTACT-001-REG-001"
+      ]
+    },
+    "F-CONTACT-002": {
+      "name": "문의를 보내면 감사 화면 + 저장 + 메일",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/templates/base/form_page*.html"
+      ],
+      "tests": [
+        "T-CONTACT-002-FUNC-001",
+        "T-CONTACT-002-FUNC-002",
+        "T-CONTACT-002-INT-001",
+        "T-CONTACT-002-REG-001"
+      ]
+    },
+    "F-CONTACT-003": {
+      "name": "잘못된 입력은 오류를 보이고 저장하지 않는다",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/templates/base/form_page*.html"
+      ],
+      "tests": [
+        "T-CONTACT-003-FUNC-001",
+        "T-CONTACT-003-FUNC-002",
+        "T-CONTACT-003-FUNC-003",
+        "T-CONTACT-003-FUNC-004",
+        "T-CONTACT-003-FUNC-005",
+        "T-CONTACT-003-FUNC-006",
+        "T-CONTACT-003-FUNC-007",
+        "T-CONTACT-003-FUNC-008",
+        "T-CONTACT-003-REG-001",
+        "T-CONTACT-003-REG-002"
+      ]
+    },
+    "F-GALLERY-001": {
+      "name": "갤러리 — Collection의 이미지를 보여 준다",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/base/templatetags/gallery_tags.py",
+        "bakerydemo/templates/base/gallery_page.html",
+        "bakerydemo/templates/tags/gallery.html"
+      ],
+      "tests": [
+        "T-GALLERY-001-FUNC-001",
+        "T-GALLERY-001-REG-001"
+      ]
+    },
+    "F-PAGE-001": {
+      "name": "일반 페이지(About)",
+      "code": [
+        "bakerydemo/base/models.py",
+        "bakerydemo/templates/base/standard_page.html"
+      ],
+      "tests": [
+        "T-PAGE-001-FUNC-001",
+        "T-PAGE-001-REG-001"
+      ]
+    },
+    "F-PAGE-002": {
+      "name": "없는 주소는 404 화면",
+      "code": [
+        "bakerydemo/templates/404.html",
+        "bakerydemo/templates/500.html"
+      ],
+      "tests": [
+        "T-PAGE-002-FUNC-001",
+        "T-PAGE-002-REG-001"
+      ]
+    },
+    "F-API-001": {
+      "name": "페이지 목록 JSON",
+      "code": [
+        "bakerydemo/api.py",
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-API-001-FUNC-001",
+        "T-API-001-FUNC-002",
+        "T-API-001-REG-001"
+      ]
+    },
+    "F-API-002": {
+      "name": "페이지 종류·검색·정렬·개수",
+      "code": [
+        "bakerydemo/api.py",
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-API-002-FUNC-001",
+        "T-API-002-FUNC-002",
+        "T-API-002-FUNC-003",
+        "T-API-002-FUNC-004",
+        "T-API-002-FUNC-005",
+        "T-API-002-REG-001"
+      ]
+    },
+    "F-API-003": {
+      "name": "페이지 하나",
+      "code": [
+        "bakerydemo/api.py",
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-API-003-FUNC-001",
+        "T-API-003-REG-001"
+      ]
+    },
+    "F-API-004": {
+      "name": "이미지 목록 JSON",
+      "code": [
+        "bakerydemo/api.py",
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-API-004-FUNC-001",
+        "T-API-004-REG-001"
+      ]
+    },
+    "F-API-005": {
+      "name": "문서 목록 JSON",
+      "code": [
+        "bakerydemo/api.py",
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-API-005-FUNC-001"
+      ]
+    },
+    "F-API-006": {
+      "name": "잘못된 요청은 400/404 + 메시지",
+      "code": [
+        "bakerydemo/api.py",
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-API-002-FUNC-005",
+        "T-API-006-FUNC-001",
+        "T-API-006-FUNC-002",
+        "T-API-006-FUNC-003",
+        "T-API-006-FUNC-004"
+      ]
+    },
+    "F-SITE-001": {
+      "name": "사이트맵",
+      "code": [
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-SITE-001-FUNC-001",
+        "T-SITE-001-REG-001"
+      ]
+    },
+    "F-SITE-002": {
+      "name": "푸터(링크·저작권 문구)",
+      "code": [
+        "bakerydemo/templates/includes/footer.html",
+        "bakerydemo/base/models.py"
+      ],
+      "tests": [
+        "T-SITE-002-FUNC-001"
+      ]
+    },
+    "F-SITE-003": {
+      "name": "파비콘 주소 이동",
+      "code": [
+        "bakerydemo/urls.py"
+      ],
+      "tests": [],
+      "manual": true,
+      "manual_reason": "파비콘 주소 이동은 DEBUG=True일 때만 등록된다. 테스트 실행은 DEBUG=False라 자동 테스트가 없다 — 서버를 켜 curl로 수동 확인."
+    },
+    "F-SITE-004": {
+      "name": "관리 화면은 로그인 없이 못 본다(범위 밖 고정)",
+      "code": [
+        "bakerydemo/urls.py"
+      ],
+      "tests": [
+        "T-SITE-004-FUNC-001",
+        "T-SITE-004-FUNC-002"
+      ]
+    },
+    "F-DATA-001": {
+      "name": "예제 데이터의 페이지 수와 종류별 수",
+      "code": [
+        "bakerydemo/*/models.py",
+        "bakerydemo/*/migrations/*.py"
+      ],
+      "tests": [
+        "T-API-001-REG-001",
+        "T-CONTACT-002-INT-001",
+        "T-DATA-001-FUNC-001",
+        "T-SEARCH-005-FUNC-001"
+      ]
+    },
+    "F-DATA-002": {
+      "name": "이미지 수",
+      "code": [
+        "bakerydemo/*/models.py",
+        "bakerydemo/*/migrations/*.py"
+      ],
+      "tests": [
+        "T-DATA-002-FUNC-001"
+      ]
+    },
+    "F-DATA-003": {
+      "name": "마이그레이션 상태(빠진 마이그레이션 없음)",
+      "code": [
+        "bakerydemo/*/models.py",
+        "bakerydemo/*/migrations/*.py"
+      ],
+      "tests": [
+        "T-DATA-003-FUNC-001"
+      ]
+    }
+  },
+  "tests": {
+    "T-API-001-FUNC-001": {
+      "covers": [
+        "F-API-001"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-001-FUNC-002": {
+      "covers": [
+        "F-API-001"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-001-REG-001": {
+      "covers": [
+        "F-API-001",
+        "F-DATA-001"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-002-FUNC-001": {
+      "covers": [
+        "F-API-002"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-002-FUNC-002": {
+      "covers": [
+        "F-API-002"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-002-FUNC-003": {
+      "covers": [
+        "F-API-002"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-002-FUNC-004": {
+      "covers": [
+        "F-API-002"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-002-FUNC-005": {
+      "covers": [
+        "F-API-002",
+        "F-API-006"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-002-REG-001": {
+      "covers": [
+        "F-API-002"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-003-FUNC-001": {
+      "covers": [
+        "F-API-003"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-003-REG-001": {
+      "covers": [
+        "F-API-003"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-004-FUNC-001": {
+      "covers": [
+        "F-API-004"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-004-REG-001": {
+      "covers": [
+        "F-API-004"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-005-FUNC-001": {
+      "covers": [
+        "F-API-005"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-006-FUNC-001": {
+      "covers": [
+        "F-API-006"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-006-FUNC-002": {
+      "covers": [
+        "F-API-006"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-006-FUNC-003": {
+      "covers": [
+        "F-API-006"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-API-006-FUNC-004": {
+      "covers": [
+        "F-API-006"
+      ],
+      "file": "tests/test_api.py"
+    },
+    "T-BLOG-001-FUNC-001": {
+      "covers": [
+        "F-BLOG-001"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-001-FUNC-002": {
+      "covers": [
+        "F-BLOG-001"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-001-REG-001": {
+      "covers": [
+        "F-BLOG-001"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-002-FUNC-001": {
+      "covers": [
+        "F-BLOG-002"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-002-FUNC-002": {
+      "covers": [
+        "F-BLOG-002"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-002-FUNC-003": {
+      "covers": [
+        "F-BLOG-002"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-002-REG-001": {
+      "covers": [
+        "F-BLOG-002"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-003-FUNC-001": {
+      "covers": [
+        "F-BLOG-003"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-003-FUNC-002": {
+      "covers": [
+        "F-BLOG-003"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-003-INT-001": {
+      "covers": [
+        "F-BLOG-001",
+        "F-BLOG-003"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-004-FUNC-001": {
+      "covers": [
+        "F-BLOG-004"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-004-FUNC-002": {
+      "covers": [
+        "F-BLOG-004"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BLOG-004-REG-001": {
+      "covers": [
+        "F-BLOG-004"
+      ],
+      "file": "tests/test_blog.py"
+    },
+    "T-BREAD-001-FUNC-001": {
+      "covers": [
+        "F-BREAD-001"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-001-REG-001": {
+      "covers": [
+        "F-BREAD-001"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-001": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-002": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-003": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-004": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-005": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-006": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-002-FUNC-007": {
+      "covers": [
+        "F-BREAD-002"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-001": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-002": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-003": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-004": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-005": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-006": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-007": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-008": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-009": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-010": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-FUNC-011": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-BREAD-003-REG-001": {
+      "covers": [
+        "F-BREAD-003"
+      ],
+      "file": "tests/test_bread.py"
+    },
+    "T-CONTACT-001-FUNC-001": {
+      "covers": [
+        "F-CONTACT-001"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-001-REG-001": {
+      "covers": [
+        "F-CONTACT-001"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-002-FUNC-001": {
+      "covers": [
+        "F-CONTACT-002"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-002-FUNC-002": {
+      "covers": [
+        "F-CONTACT-002"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-002-INT-001": {
+      "covers": [
+        "F-CONTACT-002",
+        "F-DATA-001"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-002-REG-001": {
+      "covers": [
+        "F-CONTACT-002"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-001": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-002": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-003": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-004": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-005": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-006": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-007": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-FUNC-008": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-REG-001": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-CONTACT-003-REG-002": {
+      "covers": [
+        "F-CONTACT-003"
+      ],
+      "file": "tests/test_contact.py"
+    },
+    "T-DATA-001-FUNC-001": {
+      "covers": [
+        "F-DATA-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-DATA-002-FUNC-001": {
+      "covers": [
+        "F-DATA-002"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-DATA-003-FUNC-001": {
+      "covers": [
+        "F-DATA-003"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-GALLERY-001-FUNC-001": {
+      "covers": [
+        "F-GALLERY-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-GALLERY-001-REG-001": {
+      "covers": [
+        "F-GALLERY-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-HOME-001-FUNC-001": {
+      "covers": [
+        "F-HOME-001"
+      ],
+      "file": "tests/test_home.py"
+    },
+    "T-HOME-001-REG-001": {
+      "covers": [
+        "F-HOME-001",
+        "F-HOME-002"
+      ],
+      "file": "tests/test_home.py"
+    },
+    "T-HOME-002-FUNC-001": {
+      "covers": [
+        "F-HOME-002"
+      ],
+      "file": "tests/test_home.py"
+    },
+    "T-HOME-002-FUNC-002": {
+      "covers": [
+        "F-HOME-002"
+      ],
+      "file": "tests/test_home.py"
+    },
+    "T-LOC-001-FUNC-001": {
+      "covers": [
+        "F-LOC-001"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-001-REG-001": {
+      "covers": [
+        "F-LOC-001"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-002-FUNC-001": {
+      "covers": [
+        "F-LOC-002"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-002-FUNC-002": {
+      "covers": [
+        "F-LOC-002"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-002-REG-001": {
+      "covers": [
+        "F-LOC-002"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-002-REG-002": {
+      "covers": [
+        "F-LOC-002"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-001": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-002": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-003": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-004": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-005": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-006": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-007": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-008": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-FUNC-009": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-REG-001": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-003-REG-002": {
+      "covers": [
+        "F-LOC-003"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-004-FUNC-001": {
+      "covers": [
+        "F-LOC-004"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-LOC-004-FUNC-002": {
+      "covers": [
+        "F-LOC-004"
+      ],
+      "file": "tests/test_loc.py"
+    },
+    "T-NAV-001-FUNC-001": {
+      "covers": [
+        "F-NAV-001"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-001-FUNC-002": {
+      "covers": [
+        "F-NAV-001"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-001-REG-001": {
+      "covers": [
+        "F-HOME-001",
+        "F-NAV-001"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-002-FUNC-001": {
+      "covers": [
+        "F-NAV-002"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-002-FUNC-002": {
+      "covers": [
+        "F-NAV-002"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-003-FUNC-001": {
+      "covers": [
+        "F-NAV-003"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-003-FUNC-002": {
+      "covers": [
+        "F-NAV-003"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-003-REG-001": {
+      "covers": [
+        "F-BREAD-003",
+        "F-NAV-003"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-NAV-004-FUNC-001": {
+      "covers": [
+        "F-NAV-004",
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_nav.py"
+    },
+    "T-PAGE-001-FUNC-001": {
+      "covers": [
+        "F-PAGE-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-PAGE-001-REG-001": {
+      "covers": [
+        "F-PAGE-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-PAGE-002-FUNC-001": {
+      "covers": [
+        "F-PAGE-002"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-PAGE-002-REG-001": {
+      "covers": [
+        "F-PAGE-002"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-SEARCH-001-FUNC-001": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-FUNC-002": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-FUNC-003": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-FUNC-004": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-REG-001": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-REG-002": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-REG-003": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-REG-004": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-001-REG-005": {
+      "covers": [
+        "F-SEARCH-001"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-002-FUNC-001": {
+      "covers": [
+        "F-SEARCH-002"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-002-FUNC-002": {
+      "covers": [
+        "F-SEARCH-002"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-002-FUNC-003": {
+      "covers": [
+        "F-SEARCH-002",
+        "F-SEARCH-003"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-002-REG-001": {
+      "covers": [
+        "F-SEARCH-002"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-003-FUNC-001": {
+      "covers": [
+        "F-SEARCH-003"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-004-FUNC-001": {
+      "covers": [
+        "F-SEARCH-004"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-004-FUNC-002": {
+      "covers": [
+        "F-SEARCH-004"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-004-FUNC-003": {
+      "covers": [
+        "F-SEARCH-004"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-004-FUNC-004": {
+      "covers": [
+        "F-SEARCH-004"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-004-FUNC-005": {
+      "covers": [
+        "F-SEARCH-004"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-005-FUNC-001": {
+      "covers": [
+        "F-DATA-001",
+        "F-SEARCH-005"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-005-FUNC-002": {
+      "covers": [
+        "F-SEARCH-005"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SEARCH-005-FUNC-003": {
+      "covers": [
+        "F-SEARCH-005"
+      ],
+      "file": "tests/test_search.py"
+    },
+    "T-SITE-001-FUNC-001": {
+      "covers": [
+        "F-SITE-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-SITE-001-REG-001": {
+      "covers": [
+        "F-SITE-001"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-SITE-002-FUNC-001": {
+      "covers": [
+        "F-SITE-002"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-SITE-004-FUNC-001": {
+      "covers": [
+        "F-SITE-004"
+      ],
+      "file": "tests/test_pages.py"
+    },
+    "T-SITE-004-FUNC-002": {
+      "covers": [
+        "F-SITE-004"
+      ],
+      "file": "tests/test_pages.py"
+    }
+  }
+}

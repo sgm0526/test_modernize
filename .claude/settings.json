@@ -1,0 +1,63 @@
+{
+  "language": "korean",
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git tag)",
+      "Bash(git tag --list*)",
+      "Bash(git ls-files*)",
+      "Bash(.venv/bin/python manage.py test*)",
+      "Bash(.venv/bin/python manage.py check*)",
+      "Bash(.venv/bin/python manage.py makemigrations --check*)",
+      "Bash(.venv312/bin/python manage.py test*)",
+      "Bash(.venv312/bin/python manage.py check*)",
+      "Bash(.venv312/bin/python manage.py makemigrations --check*)",
+      "Bash(.venv/bin/python harness/check.py*)",
+      "Bash(.venv312/bin/python harness/check.py*)",
+      "Bash(.venv/bin/python harness/mutate.py*)",
+      "Bash(.venv312/bin/python -m pip show*)",
+      "Bash(.venv312/bin/python -m pip check*)",
+      "Bash(.venv312/bin/python --version)",
+      "Edit(notes/**)",
+      "Write(notes/**)"
+    ],
+    "ask": [
+      "Bash(.venv312/bin/python -m pip install*)",
+      "Bash(*kituv.py*)",
+      "Bash(*python3.12 -m venv*)",
+      "Bash(*manage.py migrate*)",
+      "Bash(git commit*)",
+      "Bash(git tag *)",
+      "Edit(requirements/**)",
+      "Write(requirements/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(harness/check.py)",
+      "Edit(harness/mutate.py)",
+      "Edit(tests/support/**)",
+      "Write(tests/support/**)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git checkout legacy-start*)",
+      "Bash(git tag -d*)",
+      "Bash(.venv/bin/python -m pip install*)",
+      "Bash(.venv/bin/pip*)",
+      "Bash(rm -rf .venv*)",
+      "Edit(.venv/**)",
+      "Write(.venv/**)",
+      "Edit(tests/expected/**)",
+      "Write(tests/expected/**)",
+      "Edit(tests/test_*.py)",
+      "Write(tests/test_*.py)",
+      "Bash(rm*bakerydemodb*)",
+      "Bash(*manage.py flush*)"
+    ]
+  }
+}
