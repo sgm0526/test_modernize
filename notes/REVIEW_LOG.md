@@ -40,3 +40,5 @@
 | `.venv`의 패키지 목록이 lock-2022와 동일 | 예 | 작업 전후 `kituv.py pip list -p .venv` diff 없음(39줄) |
 | `git status`에 `.venv312` 없음 | 예 | 무시됨 |
 다음 단계 진입 가능: **예**
+
+> **정정(단계 1 리뷰 후)**: 위 단계 1의 `check.py select --explain`은 `requirements/*`를 「영향 없음」으로 잘못 판정했다 — `mapping.json`의 무시 패턴 `*.txt`가 전체 회귀 패턴보다 먼저 걸렸기 때문이다(하네스 버그). `*.txt`를 무시 목록에서 빼 고쳤고, 이제 `requirements/*` 변경은 「확정 불가 → 전체 회귀」로 나온다. 단계 1의 결론(앱 코드 무변경 · pip check 통과)은 그대로다.

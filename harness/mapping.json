@@ -32,7 +32,6 @@
     "Vagrantfile",
     ".travis.yml",
     "app.json",
-    "*.txt",
     "bakerydemo/static/css/*",
     "bakerydemo/static/img/*",
     "tests/expected/MANIFEST.json"
